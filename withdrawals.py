@@ -223,6 +223,19 @@ class BeaconChain:
         return sum(1 for v in self.validators
                    if v.withdrawal_amount(self.epoch) > 0)
 
+    def total_withdrawable(self):
+        """Total gwei a sweep would pay out right now.
+
+        >>> creds = bytes([0x01]) + bytes(31)
+        >>> chain = BeaconChain([
+        ...     Validator(0, 33 * GWEI_PER_ETH, creds, withdrawable_epoch=99),
+        ...     Validator(1, 5 * GWEI_PER_ETH, creds, withdrawable_epoch=0),
+        ... ])
+        >>> chain.total_withdrawable() == 6 * GWEI_PER_ETH
+        True
+        """
+        return sum(v.withdrawal_amount(self.epoch) for v in self.validators)
+
 
 def demo():
     """A small chain: exits pay out in full, stakers skim excess above 32 ETH."""
